@@ -1,0 +1,9 @@
+# Cabeçalhos de segurança (Netlify e Cloudflare Pages leem este arquivo).
+# Se mudar o script do modo escuro em index.html, rode "npm test": ele avisa se o código sha256 abaixo precisa mudar.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-Dk5OeDaeNmTFdkq8IGlNwr69xm8r9k2WLpAYrD5LVig='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

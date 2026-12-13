@@ -1,0 +1,123 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--topbar-h) + var(--s-2));
+}
+body {
+  margin: 0;
+  font-family: var(--font-texto);
+  font-size: var(--fs-2);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-titulo);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--fs-5);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: var(--fs-4);
+}
+h3 {
+  font-size: var(--fs-3);
+}
+p {
+  margin: 0;
+  max-width: 70ch;
+}
+a {
+  color: var(--blue);
+}
+img,
+svg {
+  display: block;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+main:focus {
+  outline: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--s-2);
+}
+@media (min-width: 768px) {
+  .container {
+    padding: 0 var(--s-3);
+  }
+}
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+main {
+  display: block;
+  flex: 1 0 auto;
+  /* O rodapé fica sempre abaixo da primeira tela: ele não "pula" quando a página termina de carregar. */
+  min-height: calc(100vh - var(--topbar-h));
+  min-height: calc(100dvh - var(--topbar-h));
+}
+::selection {
+  background: var(--sky);
+  color: var(--navy);
+}
+input,
+textarea {
+  caret-color: var(--blue);
+}
+.page {
+  padding-top: var(--s-4);
+  padding-bottom: var(--s-6);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

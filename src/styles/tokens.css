@@ -1,0 +1,90 @@
+/* Tokens de design: mude aqui e o site inteiro acompanha. */
+:root {
+  /* Cores da marca */
+  --navy: #19365b;
+  --blue: #3b6ea5;
+  --sky: #a9cbe8;
+  --ice: #eaf2fa;
+  --white: #ffffff;
+  --text: #263445;
+  --text-muted: #5c6774;
+  --border: #d5e2ef;
+  --border-strong: #a9cbe8;
+
+  /* Cores de status (só para status) */
+  --aberta-text: #1e6b3a;
+  --aberta-bg: #e3f3e8;
+  --embreve-text: #8a5300;
+  --embreve-bg: #fff1d6;
+  --encerrada-text: #4d5966;
+  --encerrada-bg: #eef1f4;
+  --urgente: #8a5300;
+
+  /* Tipografia: 5 tamanhos */
+  --font-titulo: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-texto: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-1: 0.8125rem; /* 13px: rótulos */
+  --fs-2: 1rem; /* 16px: texto */
+  --fs-3: 1.125rem; /* 18px: títulos de card */
+  --fs-4: 1.5rem; /* 24px: títulos de seção */
+  --fs-5: clamp(2rem, 6vw, 2.75rem); /* 32–44px: título da página */
+
+  /* Espaçamento: múltiplos de 8 */
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 32px;
+  --s-6: 48px;
+  --s-8: 64px;
+
+  /* Raios: 12px controles, 20px blocos grandes, pílula chips */
+  --r: 12px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  /* Só 2 elevações */
+  --e1: 0 1px 2px rgba(25, 54, 91, 0.08), 0 2px 8px rgba(25, 54, 91, 0.08);
+  --e2: 0 2px 4px rgba(25, 54, 91, 0.08), 0 12px 32px rgba(25, 54, 91, 0.18);
+  /* Tom azul do motivo "O" sobre o azul-marinho */
+  --navy-tom: #2a5283;
+
+  /* Papéis (mudam no modo escuro) */
+  --surface: #ffffff; /* fundo da página, cards, campos */
+  --surface-2: var(--ice); /* fundo suave: blocos de fato, faixas claras */
+  --ink: var(--navy); /* títulos e texto forte */
+  --btn: var(--navy); /* botão principal e seleção */
+  --btn-hover: #102540;
+  --erro: #b42318;
+  --vidro: rgba(255, 255, 255, 0.86); /* barra do topo ao rolar */
+  color-scheme: light;
+
+  /* Movimento (espelho de src/lib/motion.ts) */
+  --d-feedback: 100ms;
+  --d-borda: 120ms;
+  --d-padrao: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --container: 1200px;
+  --topbar-h: 64px;
+  --bottomnav-h: 64px;
+  --toque: 44px;
+}
+
+/* Modo escuro: mesmas cores da marca, papéis invertidos. As faixas azul-marinho continuam. */
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --surface: #0f1a28;
+  --surface-2: #16263a;
+  --ink: #e8eff7;
+  --text: #d5dee9;
+  --text-muted: #a3b1c2;
+  --border: #24364d;
+  --border-strong: #36506f;
+  --blue: #8bb6e3;
+  --btn: #2f5f94;
+  --btn-hover: #3a6ea8;
+  --erro: #ff9b8f;
+  --vidro: rgba(15, 26, 40, 0.86);
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --e2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.5);
+}
