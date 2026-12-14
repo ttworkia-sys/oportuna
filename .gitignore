@@ -7,3 +7,6 @@ dist
 .claude/skills/seguro/
 *.zip
 screenshots/
+
+# Certificado só para testes nesta máquina
+supabase/functions/.ca-local.pem

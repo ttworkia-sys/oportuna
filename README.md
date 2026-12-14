@@ -85,10 +85,76 @@ Em todas: documentos necessários e passo a passo (hoje o site manda consultar o
 
 Observação: em 12/12/2026 a conferência foi feita por busca na web (notícias e páginas oficiais citadas), porque os sites oficiais não abriam no ambiente de trabalho. Vale abrir o link oficial de cada uma antes de divulgar.
 
-## Contas (Entrar e Criar conta)
+## Contas, lembretes e avisos
 
-Por enquanto as contas são simuladas: ficam guardadas só no navegador de quem usa. A senha não é guardada em texto, mas isso ainda não é seguro para um site público.
-Toda a parte de contas está em `src/services/` (`auth.ts`, `profile.ts`, `saved.ts`). Para usar um servidor de verdade (ex.: Supabase), só esses arquivos precisam mudar.
+Sem servidor configurado, o site funciona como antes: contas simuladas no navegador e sem lembretes.
+Com o **Supabase** configurado, as contas passam a ser de verdade (com e-mail confirmado) e o Calendário ganha
+**lembretes pessoais com aviso por e-mail** (e notificação no celular, se a pessoa ligar).
+
+Como funciona:
+
+- Os lembretes ficam no banco do Supabase. As regras do banco (RLS) deixam cada pessoa ver e mudar só os próprios.
+- A cada hora, uma tarefa agendada no banco (`pg_cron`) chama a função `enviar-avisos`, que manda os avisos do dia
+  às 8h (horário de Brasília). O que já foi enviado fica registrado e nunca é mandado de novo.
+- Os e-mails saem pelo **Brevo** (grátis até 300 por dia, funciona sem domínio próprio).
+- Cada e-mail tem um link para parar os avisos. No Perfil também dá para desligar.
+
+### Passo a passo para ligar (uma vez só)
+
+**1. Supabase (servidor, grátis)**
+1. Crie uma conta em supabase.com e um projeto novo. Na região, escolha **South America (São Paulo)**. Guarde a
+   senha do banco que você criar.
+2. Em **Project Settings > API**, anote o **Project URL**, a chave **anon public** e o **Reference ID** (o código do projeto).
+3. Em **Authentication > URL Configuration**, coloque em **Site URL**: `https://ttworkia-sys.github.io/oportuna/`
+4. Em **Authentication > Emails > Confirm signup**, troque o assunto por `Confirme seu e-mail na Oportuna` e cole o
+   conteúdo de `supabase/templates/confirmacao.html`.
+
+**2. Brevo (e-mail, grátis)**
+1. Crie uma conta em brevo.com.
+2. Em **Senders, Domains & Dedicated IPs > Senders**, adicione `oportunaaapp@gmail.com` e confirme pelo código que chega no Gmail.
+3. Em **SMTP & API > API Keys**, crie uma chave e anote.
+4. Em **SMTP & API > SMTP**, anote o servidor, a porta, o usuário e a senha SMTP. No Supabase, em
+   **Authentication > Emails > SMTP Settings**, ligue o SMTP próprio e preencha com esses dados (remetente
+   `oportunaaapp@gmail.com`, nome `Oportuna`). Sem isso, o Supabase só manda poucos e-mails de confirmação por hora.
+
+**3. Chaves das notificações**
+No computador, rode `npm run chaves-push` (ou peça ao Claude). Saem duas linhas: a pública e a privada.
+
+**4. Segredos da função (Supabase > Edge Functions > Secrets)**
+Cadastre (modelo em `supabase/functions/.env.example`):
+
+| Nome | O que colocar |
+|---|---|
+| `CRON_SECRET` | Uma senha longa inventada por você (40 letras e números) |
+| `SITE_URL` | `https://ttworkia-sys.github.io/oportuna/` |
+| `EMAIL_REMETENTE` | `oportunaaapp@gmail.com` |
+| `BREVO_API_KEY` | A chave do Brevo |
+| `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` | As duas chaves do passo 3 |
+| `VAPID_SUBJECT` | `mailto:oportunaaapp@gmail.com` |
+
+**5. GitHub (Settings > Secrets and variables > Actions)**
+- Aba **Variables** (públicas): `VITE_SUPABASE_URL` (Project URL), `VITE_SUPABASE_ANON_KEY` (anon public) e
+  `VITE_VAPID_PUBLIC_KEY` (a chave pública do passo 3).
+- Aba **Secrets** (secretas): `SUPABASE_ACCESS_TOKEN` (crie em supabase.com > Account > Access Tokens),
+  `SUPABASE_PROJECT_ID` (o Reference ID) e `SUPABASE_DB_PASSWORD` (a senha do banco).
+
+**6. Mandar tudo para o Supabase**
+Em **Actions > Atualizar servidor > Run workflow**. Ele cria as tabelas, as regras e a função de avisos.
+Depois rode também **Actions > Publicar site > Run workflow**, para o site passar a usar o servidor.
+
+**7. Ligar a tarefa de cada hora**
+No Supabase, abra **SQL Editor**, cole `supabase/configurar-agendamento.sql`, troque o endereço do projeto e a senha
+(a mesma do `CRON_SECRET`) e clique em **Run**.
+
+Nunca coloque a chave **service_role** nem a chave privada VAPID no código ou nas Variables do GitHub.
+
+### Arquivos
+
+- Banco e regras: `supabase/migrations/20261214120000_lembretes.sql`
+- Função de avisos: `supabase/functions/enviar-avisos/` (e-mail em `_shared/modelo-email.ts`)
+- Site: `src/services/servidor.ts`, `auth.ts`, `lembretes.ts`, `push.ts`; tela em `src/pages/Calendar.tsx` e
+  `src/components/lembretes/`
+- Notificações: `public/sw.js` e `public/manifest.webmanifest`
 
 ## Contato
 
@@ -100,4 +166,12 @@ O e-mail de contato (oportunaaapp@gmail.com) fica em `src/config/site.ts`, no ca
 npm test
 ```
 
-Confere datas, busca, filtros, alertas, recomendações, calendário, os dados das oportunidades e os cabeçalhos de segurança.
+Confere datas, busca, filtros, alertas, recomendações, calendário, lembretes, o e-mail e as notificações de aviso,
+os dados das oportunidades e os cabeçalhos de segurança.
+
+Testes do banco (privacidade entre contas, horário dos avisos, sem repetição), com o Supabase local ligado
+(`npx supabase start`, precisa do Docker):
+
+```bash
+npm run test:db
+```

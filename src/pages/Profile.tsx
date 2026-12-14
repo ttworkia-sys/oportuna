@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/AuthProvider';
 import { useSaved } from '../app/SavedProvider';
 import { PageHeader } from '../components/layout/PageHeader';
+import { AvisosConfig } from '../components/lembretes/AvisosConfig';
 import { Avatar } from '../components/ui/Avatar';
 import { Field } from '../components/ui/Field';
 import { PageSkeleton } from '../components/ui/Skeleton';
@@ -10,6 +11,7 @@ import { CATEGORIAS } from '../data/categorias';
 import { prepararFoto } from '../lib/foto';
 import { usePageMeta } from '../lib/seo';
 import { ESTADOS, NIVEIS, type Nivel, type Perfil } from '../services/profile';
+import { temServidor } from '../services/servidor';
 
 export default function Profile() {
   usePageMeta('Perfil');
@@ -170,6 +172,8 @@ function PerfilForm({ inicial }: { inicial: Perfil }) {
           {salvando ? 'Salvando…' : 'Salvar perfil'}
         </button>
       </form>
+
+      {temServidor && <AvisosConfig userId={inicial.id} />}
 
       <button
         type="button"

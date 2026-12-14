@@ -12,6 +12,7 @@ const NotFound = lazy(() => import('../pages/NotFound'));
 const Dashboard = lazy(() => import('../pages/Dashboard'));
 const Calendar = lazy(() => import('../pages/Calendar'));
 const Privacy = lazy(() => import('../pages/Privacy'));
+const Unsubscribe = lazy(() => import('../pages/Unsubscribe'));
 
 export const AppRoutes = (
   <>
@@ -25,6 +26,7 @@ export const AppRoutes = (
     <Route path="painel" element={<Dashboard />} />
     <Route path="calendario" element={<Calendar />} />
     <Route path="privacidade" element={<Privacy />} />
+    <Route path="descadastrar" element={<Unsubscribe />} />
     <Route path="*" element={<NotFound />} />
   </>
 );

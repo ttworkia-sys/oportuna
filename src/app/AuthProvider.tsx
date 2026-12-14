@@ -28,20 +28,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUsuario(u);
       setCarregando(false);
     });
+    // Conta de verdade: acompanha a entrada pelo link do e-mail e a saída em outra aba.
+    const parar = auth.observarConta((u) => {
+      if (ativo) setUsuario(u);
+    });
     return () => {
       ativo = false;
+      parar();
     };
   }, []);
 
   const entrar = useCallback(async (email: string, senha: string) => {
     const r = await auth.entrar(email, senha);
-    if (r.ok) setUsuario(r.perfil);
+    if (r.ok === true) setUsuario(r.perfil);
     return r;
   }, []);
 
   const criarConta = useCallback(async (nome: string, email: string, senha: string) => {
     const r = await auth.criarConta(nome, email, senha);
-    if (r.ok) setUsuario(r.perfil);
+    if (r.ok === true) setUsuario(r.perfil);
     return r;
   }, []);
 

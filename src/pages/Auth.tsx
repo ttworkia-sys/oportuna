@@ -4,6 +4,7 @@ import { useAuth } from '../app/AuthProvider';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Field } from '../components/ui/Field';
 import { usePageMeta } from '../lib/seo';
+import { contasReais, reenviarConfirmacao } from '../services/auth';
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SENHA_MIN = 6;
@@ -24,6 +25,9 @@ export default function Auth({ modo }: { modo: 'entrar' | 'criar' }) {
   const [senha, setSenha] = useState('');
   const [erros, setErros] = useState<Erros>({});
   const [enviando, setEnviando] = useState(false);
+  /** E-mail que precisa ser confirmado (depois de criar a conta ou ao tentar entrar). */
+  const [aConfirmar, setAConfirmar] = useState('');
+  const [reenvio, setReenvio] = useState<'' | 'enviando' | 'enviado' | string>('');
 
   if (!carregando && usuario && !enviando) return <Navigate to={destino} replace />;
 
@@ -49,13 +53,61 @@ export default function Auth({ modo }: { modo: 'entrar' | 'criar' }) {
     }
     setEnviando(true);
     const r = criar ? await criarConta(nome, email, senha) : await entrar(email, senha);
-    if (r.ok) {
+    if (r.ok === true) {
       navigate(destino, { replace: true });
+    } else if (r.ok === 'confirmar') {
+      setEnviando(false);
+      setAConfirmar(r.email);
     } else {
       setEnviando(false);
       setErros({ geral: r.erro });
+      if (r.naoConfirmado) setAConfirmar(email.trim().toLowerCase());
     }
   };
+
+  const reenviar = async () => {
+    setReenvio('enviando');
+    const r = await reenviarConfirmacao(aConfirmar);
+    setReenvio(r.ok ? 'enviado' : (r.erro ?? 'Não foi possível reenviar.'));
+  };
+
+  const blocoReenvio = (
+    <div className="auth-reenvio">
+      <button type="button" className="btn btn-secondary" onClick={reenviar} disabled={reenvio === 'enviando'}>
+        {reenvio === 'enviando' ? 'Enviando…' : 'Enviar o link de novo'}
+      </button>
+      <p className="campo-dica" role="status">
+        {reenvio === 'enviado'
+          ? `Enviamos de novo para ${aConfirmar}. Confira também a caixa de spam.`
+          : reenvio && reenvio !== 'enviando'
+            ? reenvio
+            : ''}
+      </p>
+    </div>
+  );
+
+  if (criar && aConfirmar) {
+    return (
+      <>
+        <PageHeader titulo="Confirme seu e-mail">
+          <p>Falta só um passo para usar sua conta.</p>
+        </PageHeader>
+        <div className="container page auth">
+          <div className="auth-confirmar">
+            <p>
+              Enviamos um link para <strong>{aConfirmar}</strong>. Abra o e-mail da Oportuna e toque em
+              &quot;Confirmar meu e-mail&quot;. Depois é só entrar.
+            </p>
+            <p className="campo-dica">Não chegou em alguns minutos? Confira a caixa de spam ou envie de novo.</p>
+            {blocoReenvio}
+            <Link to="/entrar" state={location.state} className="btn btn-primary">
+              Ir para Entrar
+            </Link>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -63,8 +115,8 @@ export default function Auth({ modo }: { modo: 'entrar' | 'criar' }) {
       <p className="auth-nota">
         {criar
           ? 'Com uma conta, seus salvos e seu perfil ficam juntos.'
-          : 'Entre para ver seu perfil e seus salvos.'}{' '}
-        Por enquanto, a conta fica guardada só neste navegador.
+          : 'Entre para ver seu perfil, seus salvos e seus lembretes.'}
+        {!contasReais && ' Por enquanto, a conta fica guardada só neste navegador.'}
       </p>
     </PageHeader>
     <div className="container page auth">
@@ -75,6 +127,7 @@ export default function Auth({ modo }: { modo: 'entrar' | 'criar' }) {
             {erros.geral}
           </p>
         )}
+        {!criar && aConfirmar && blocoReenvio}
         {criar && (
           <Field
             rotulo="Nome"
