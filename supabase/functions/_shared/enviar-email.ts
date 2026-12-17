@@ -72,3 +72,16 @@ export async function enviarEmail(email: Email, c: ConfigEmail, fetcher: typeof 
 
   throw new Error('Falta BREVO_API_KEY ou RESEND_API_KEY');
 }
+
+/**
+ * O Brevo desativa a chave depois de 90 dias sem uso. Uma consulta leve por dia
+ * (estatísticas de ontem, sem enviar nada) mantém a chave viva mesmo sem avisos.
+ */
+export async function manterChaveAtiva(c: ConfigEmail, fetcher: typeof fetch = fetch): Promise<boolean> {
+  if (!c.brevoKey) return false;
+  const r = await fetcher(`${c.apiBase ?? 'https://api.brevo.com'}/v3/smtp/statistics/aggregatedReport?days=1`, {
+    headers: { 'api-key': c.brevoKey, Accept: 'application/json' },
+  });
+  await r.body?.cancel();
+  return r.ok;
+}

@@ -7,7 +7,7 @@
  * VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
  * SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY o Supabase já coloca sozinho.
  */
-import { configDoAmbiente, enviarEmail } from '../_shared/enviar-email.ts';
+import { configDoAmbiente, enviarEmail, manterChaveAtiva } from '../_shared/enviar-email.ts';
 import { assunto, html, linkDescadastro, textoPuro, textoPush, type DadosAviso } from '../_shared/modelo-email.ts';
 import { enviarPush, type ChavesVapid } from '../_shared/webpush.ts';
 
@@ -137,6 +137,18 @@ Deno.serve(async (req) => {
       }
     } catch (e) {
       resumo.falhas.push(`aviso ${p.lembrete_id}: ${(e as Error).message}`);
+    }
+  }
+
+  // Uma vez por dia (3h de Brasília), sem avisos enviados: usa a chave do Brevo de leve
+  // para ela não expirar por falta de uso (90 dias).
+  const horaSP = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hourCycle: 'h23' })
+    .format(new Date());
+  if (resumo.emails === 0 && Number(horaSP) === 3) {
+    try {
+      if (!(await manterChaveAtiva(configEmail))) console.error('Brevo recusou a consulta diária da chave');
+    } catch (e) {
+      console.error('Consulta diária ao Brevo falhou:', (e as Error).message);
     }
   }
 

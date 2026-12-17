@@ -11,7 +11,7 @@ import {
   textoPush,
   type DadosAviso,
 } from '../../supabase/functions/_shared/modelo-email';
-import { enviarEmail } from '../../supabase/functions/_shared/enviar-email';
+import { enviarEmail, manterChaveAtiva } from '../../supabase/functions/_shared/enviar-email';
 import {
   criptografar,
   deBase64Url,
@@ -134,6 +134,27 @@ async function descriptografar(corpo: Uint8Array, privadaNavegador: CryptoKey, p
   expect(claro[claro.length - 1]).toBe(2);
   return new TextDecoder().decode(claro.slice(0, -1));
 }
+
+describe('chave do Brevo', () => {
+  it('a consulta diária só lê estatísticas e manda a chave', async () => {
+    const chamadas: { url: string; init?: RequestInit }[] = [];
+    const falso = (async (url: string, init?: RequestInit) => {
+      chamadas.push({ url, init });
+      return new Response('{}', { status: 200 });
+    }) as typeof fetch;
+    const ok = await manterChaveAtiva({ brevoKey: 'k', remetente: 'a@b.c', nomeRemetente: 'O' }, falso);
+    expect(ok).toBe(true);
+    expect(chamadas).toHaveLength(1);
+    expect(chamadas[0].url).toBe('https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1');
+    expect(chamadas[0].init?.method ?? 'GET').toBe('GET');
+    expect((chamadas[0].init?.headers as Record<string, string>)['api-key']).toBe('k');
+  });
+
+  it('sem chave do Brevo não faz nada', async () => {
+    const falso = (async () => { throw new Error('não devia chamar'); }) as typeof fetch;
+    expect(await manterChaveAtiva({ remetente: 'a@b.c', nomeRemetente: 'O' }, falso)).toBe(false);
+  });
+});
 
 describe('Web Push', () => {
   it('base64url vai e volta', () => {
