@@ -158,6 +158,11 @@ export default function Auth({ modo }: { modo: 'entrar' | 'criar' }) {
           onChange={(e) => setSenha(e.target.value)}
           erro={erros.senha}
         />
+        {!criar && contasReais && (
+          <Link to="/esqueci-senha" className="auth-esqueci">
+            Esqueci minha senha
+          </Link>
+        )}
         <button type="submit" className="btn btn-primary btn-cheio" disabled={enviando}>
           {enviando ? (criar ? 'Criando conta…' : 'Entrando…') : criar ? 'Criar conta' : 'Entrar'}
         </button>

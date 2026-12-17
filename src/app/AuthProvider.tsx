@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import * as auth from '../services/auth';
 import { salvarPerfil, type Perfil } from '../services/profile';
+import { registrarMudancaPerfil, sincronizarPerfil } from '../services/sincronizar';
 
 interface AuthCtx {
   /** Perfil de quem entrou, ou null para visitante. */
@@ -38,6 +39,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Conta de verdade: traz o perfil guardado na conta (vale para outro aparelho também).
+  const idConta = usuario?.id;
+  const emailConta = usuario?.email ?? '';
+  useEffect(() => {
+    if (!idConta) return;
+    let ativo = true;
+    sincronizarPerfil(idConta, emailConta).then((p) => {
+      if (ativo && p) setUsuario((atual) => (atual?.id === p.id ? p : atual));
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [idConta, emailConta]);
+
   const entrar = useCallback(async (email: string, senha: string) => {
     const r = await auth.entrar(email, senha);
     if (r.ok === true) setUsuario(r.perfil);
@@ -56,7 +71,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const atualizarPerfil = useCallback(async (p: Perfil) => {
-    setUsuario(await salvarPerfil(p));
+    const salvo = await salvarPerfil(p);
+    registrarMudancaPerfil(salvo);
+    setUsuario(salvo);
   }, []);
 
   const valor = useMemo<AuthCtx>(

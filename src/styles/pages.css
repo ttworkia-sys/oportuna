@@ -572,6 +572,11 @@ body:has(.cta-fixo) .toast-area {
 .auth-troca a {
   font-weight: 700;
 }
+.auth-esqueci {
+  align-self: flex-start;
+  margin-top: calc(var(--s-1) * -1);
+  font-size: var(--fs-1);
+}
 
 /* ---------- Perfil ---------- */
 .perfil {

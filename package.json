@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
-    "test:db": "psql \"postgresql://postgres:postgres@127.0.0.1:54322/postgres\" -q -t -v ON_ERROR_STOP=1 -f supabase/tests/lembretes.test.sql",
+    "test:db": "psql \"postgresql://postgres:postgres@127.0.0.1:54322/postgres\" -q -t -v ON_ERROR_STOP=1 -f supabase/tests/lembretes.test.sql -f supabase/tests/salvos_perfil.test.sql",
     "chaves-push": "node scripts/gerar-chaves-push.mjs"
   },
   "dependencies": {

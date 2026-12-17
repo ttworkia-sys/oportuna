@@ -93,7 +93,8 @@ Com o **Supabase** configurado, as contas passam a ser de verdade (com e-mail co
 
 Como funciona:
 
-- Os lembretes ficam no banco do Supabase. As regras do banco (RLS) deixam cada pessoa ver e mudar só os próprios.
+- Os lembretes, os salvos e o perfil ficam no banco do Supabase (e aparecem em qualquer aparelho). As regras do banco (RLS) deixam cada pessoa ver e mudar só os próprios.
+- "Esqueci minha senha" manda um link por e-mail para criar uma senha nova.
 - A cada hora, uma tarefa agendada no banco (`pg_cron`) chama a função `enviar-avisos`, que manda os avisos do dia
   às 8h (horário de Brasília). O que já foi enviado fica registrado e nunca é mandado de novo.
 - Os e-mails saem pelo **Brevo** (grátis até 300 por dia, funciona sem domínio próprio).
@@ -151,7 +152,7 @@ Nunca coloque a chave **service_role** nem a chave privada VAPID no código ou n
 
 ### Arquivos
 
-- Banco e regras: `supabase/migrations/20261214120000_lembretes.sql`
+- Banco e regras: `supabase/migrations/` (lembretes; salvos e perfil)
 - Função de avisos: `supabase/functions/enviar-avisos/` (e-mail em `_shared/modelo-email.ts`)
 - Site: `src/services/servidor.ts`, `auth.ts`, `lembretes.ts`, `push.ts`; tela em `src/pages/Calendar.tsx` e
   `src/components/lembretes/`

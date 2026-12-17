@@ -13,6 +13,7 @@ const Dashboard = lazy(() => import('../pages/Dashboard'));
 const Calendar = lazy(() => import('../pages/Calendar'));
 const Privacy = lazy(() => import('../pages/Privacy'));
 const Unsubscribe = lazy(() => import('../pages/Unsubscribe'));
+const NovaSenha = lazy(() => import('../pages/NovaSenha'));
 
 export const AppRoutes = (
   <>
@@ -21,6 +22,8 @@ export const AppRoutes = (
     <Route path="salvos" element={<Saved />} />
     <Route path="entrar" element={<Auth key="entrar" modo="entrar" />} />
     <Route path="criar-conta" element={<Auth key="criar" modo="criar" />} />
+    <Route path="esqueci-senha" element={<NovaSenha key="pedir" modo="pedir" />} />
+    <Route path="nova-senha" element={<NovaSenha key="trocar" modo="trocar" />} />
     <Route path="perfil" element={<Profile />} />
     <Route path="sobre" element={<About />} />
     <Route path="painel" element={<Dashboard />} />

@@ -8,7 +8,7 @@ App de BUSCA de oportunidades acadêmicas gratuitas para estudantes (vestibulare
 - PT-BR, textos curtos, maiúscula só na primeira palavra. Botões dizem o que acontece ("Ir para o site oficial", "Ver 12 resultados").
 - Nunca invente dados, datas, números, depoimentos ou e-mails. Sem data oficial = "Prazo no edital".
 - Todas as oportunidades em `src/data/oportunidades.ts`. Status calculado pelas datas (`src/lib/dates.ts`).
-- Dados do usuário passam por `src/services/`. Com `VITE_SUPABASE_URL`, contas e lembretes vão para o Supabase (`servidor.ts`); sem ele, tudo fica no localStorage como antes. Perfil e salvos seguem no navegador.
+- Dados do usuário passam por `src/services/`. Com `VITE_SUPABASE_URL`, contas, lembretes, salvos e perfil vão para o Supabase (`servidor.ts`, `sincronizar.ts`: localStorage é a cópia rápida, mudanças vão para o servidor ou ficam numa fila); sem ele, tudo fica no localStorage como antes. "Esqueci minha senha" em `pages/NovaSenha.tsx`.
 - Proibido: gradientes decorativos, CAIXA ALTA espaçada, "→" em todo botão, palavra do título em outra cor, numeração falsa, cards sem necessidade, mesma sombra em tudo.
 - Funções: busca, Explorar com filtros, Detalhes, Salvos, Painel (alertas de prazo dos salvos, recomendações), Calendário (com arquivo .ics e lembretes pessoais com aviso por e-mail/push), Perfil (avisos), modo escuro, aviso de cookies e Política de privacidade.
 - Fora do escopo: admin, comentários.

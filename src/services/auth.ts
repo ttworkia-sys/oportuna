@@ -210,6 +210,34 @@ export async function reenviarConfirmacao(email: string): Promise<{ ok: boolean;
   }
 }
 
+/** Esqueci minha senha: manda um link para criar outra. Não conta se o e-mail existe (privacidade). */
+export async function pedirNovaSenha(email: string): Promise<{ ok: boolean; erro?: string }> {
+  try {
+    const sb = await servidor();
+    const { error } = await sb.auth.resetPasswordForEmail(normalizarEmail(email), {
+      redirectTo: `${enderecoDoSite()}#/nova-senha`,
+    });
+    return error ? { ok: false, erro: mensagem(error) } : { ok: true };
+  } catch {
+    return { ok: false, erro: ERRO_CONEXAO };
+  }
+}
+
+/** Troca a senha de quem entrou (pelo link do e-mail ou já logado). */
+export async function trocarSenha(senha: string): Promise<{ ok: boolean; erro?: string }> {
+  try {
+    const sb = await servidor();
+    const { error } = await sb.auth.updateUser({ password: senha });
+    if (!error) return { ok: true };
+    if (`${error.code ?? ''} ${error.message ?? ''}`.toLowerCase().includes('same_password')) {
+      return { ok: false, erro: 'Essa já é a sua senha atual. Escolha uma diferente.' };
+    }
+    return { ok: false, erro: mensagem(error) };
+  } catch {
+    return { ok: false, erro: ERRO_CONEXAO };
+  }
+}
+
 /** Avisa quando a conta muda (entrou pelo link do e-mail, saiu em outra aba...). */
 export function observarConta(aoMudar: (p: Perfil | null) => void): () => void {
   if (!contasReais) return () => {};

@@ -7,7 +7,7 @@ import { excluirConta } from '../services/auth';
 import { temServidor } from '../services/servidor';
 import { apagarTudo } from '../services/storage';
 
-const ATUALIZADA_EM = temServidor ? '14/12/2026' : '12/12/2026';
+const ATUALIZADA_EM = temServidor ? '17/12/2026' : '12/12/2026';
 
 export default function Privacy() {
   usePageMeta('Política de privacidade', 'Que dados a Oportuna guarda, onde ficam e como apagar.');
@@ -31,7 +31,10 @@ export default function Privacy() {
   };
 
   const apagar = () => {
-    if (!window.confirm('Apagar sua conta, seus salvos e suas preferências deste navegador? Isso não pode ser desfeito.')) return;
+    const pergunta = temServidor
+      ? 'Apagar seus dados deste navegador? Você sai da conta neste aparelho; o que está guardado na conta continua lá.'
+      : 'Apagar sua conta, seus salvos e suas preferências deste navegador? Isso não pode ser desfeito.';
+    if (!window.confirm(pergunta)) return;
     apagarTudo();
     setApagado(true);
     window.setTimeout(() => window.location.reload(), 1200);
@@ -47,9 +50,10 @@ export default function Privacy() {
           <h2 id="priv-resumo">Resumo</h2>
           {temServidor ? (
             <p>
-              Sua conta e seus lembretes ficam guardados em um servidor, para que os avisos cheguem mesmo com o site
-              fechado. O resto (salvos, perfil e preferências) fica só no seu navegador. Não vendemos nem compartilhamos
-              dados, não mostramos propaganda e não usamos ferramentas de rastreamento.
+              Quando você entra na conta, sua conta, seus lembretes, seus salvos e seu perfil ficam guardados em um
+              servidor: assim eles aparecem em qualquer aparelho e os avisos chegam mesmo com o site fechado. Sem conta,
+              tudo fica só no seu navegador. Não vendemos nem compartilhamos dados, não mostramos propaganda e não usamos
+              ferramentas de rastreamento.
             </p>
           ) : (
             <p>
@@ -68,6 +72,8 @@ export default function Privacy() {
               <li>
                 Seus lembretes: nome, data, horário, categoria, observação, link e quando você quer ser avisado.
               </li>
+              <li>As oportunidades que você salva.</li>
+              <li>Seu perfil: nome, foto (se enviar), nível de ensino, interesses, cidade e estado.</li>
               <li>Se os avisos por e-mail estão ligados, e quais avisos já foram enviados (para não repetir).</li>
               <li>
                 Se você ligar as notificações: o endereço que o seu navegador cria para receber avisos. Ele não tem seu
@@ -76,7 +82,7 @@ export default function Privacy() {
             </ul>
             <p>
               O servidor é o Supabase, um serviço de banco de dados. As regras do banco deixam cada pessoa ver só os
-              próprios lembretes. Os e-mails de aviso são enviados pelo Brevo, que recebe seu e-mail e o texto do aviso só
+              próprios dados. Os e-mails de aviso e de confirmação da conta são enviados pelo Brevo, que recebe seu e-mail e o texto do aviso só
               para fazer a entrega. As notificações passam pelo serviço de avisos do seu navegador (Google, Apple ou
               Mozilla), sempre criptografadas.
             </p>
@@ -86,9 +92,12 @@ export default function Privacy() {
         <section aria-labelledby="priv-dados">
           <h2 id="priv-dados">O que fica guardado no seu navegador</h2>
           <ul className="lista">
-            <li>As oportunidades que você salva.</li>
+            {!temServidor && <li>As oportunidades que você salva.</li>}
             {temServidor ? (
-              <li>Seu perfil: nome, foto (se enviar), nível de ensino, interesses, cidade e estado.</li>
+              <li>
+                Uma cópia dos seus salvos e do seu perfil, para o site abrir rápido e funcionar sem internet. Sem conta,
+                eles ficam só aqui.
+              </li>
             ) : (
               <li>
                 Se você criar uma conta: nome, e-mail, foto (se enviar), nível de ensino, interesses, cidade e estado. A
@@ -97,7 +106,10 @@ export default function Privacy() {
             )}
             <li>Suas preferências: modo escuro, avisos de prazo e se você já viu o aviso de cookies.</li>
           </ul>
-          <p>Esses dados usam o armazenamento local do navegador (localStorage) e não saem do seu aparelho.</p>
+          <p>
+            Esses dados usam o armazenamento local do navegador (localStorage)
+            {temServidor ? '.' : ' e não saem do seu aparelho.'}
+          </p>
           {temServidor && <p>Quando você entra na conta, o navegador também guarda a sua sessão, para você não precisar entrar de novo.</p>}
         </section>
 

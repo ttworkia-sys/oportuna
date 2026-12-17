@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { isoDe } from '../../lib/calendario';
 import { DUR, EASE_OUT } from '../../lib/motion';
 import { gravarConsentimento, lerConsentimento } from '../../services/preferencias';
+import { temServidor } from '../../services/servidor';
 
 /** Aviso de cookies e armazenamento. Aparece até a pessoa aceitar. */
 export function CookieBanner() {
@@ -22,8 +23,9 @@ export function CookieBanner() {
             Aviso de cookies
           </h2>
           <p>
-            Usamos só o armazenamento do seu navegador para guardar seus salvos, sua conta e suas preferências. Não usamos
-            cookies de propaganda nem de rastreamento.
+            {temServidor
+              ? 'Usamos o armazenamento do seu navegador para manter você conectado e guardar suas preferências. Não usamos cookies de propaganda nem de rastreamento.'
+              : 'Usamos só o armazenamento do seu navegador para guardar seus salvos, sua conta e suas preferências. Não usamos cookies de propaganda nem de rastreamento.'}
           </p>
           <div className="cookies-acoes">
             <button
