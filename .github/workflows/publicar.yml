@@ -33,11 +33,12 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          # Valores públicos (Settings > Secrets and variables > Actions > Variables).
-          # Sem eles, o site funciona com as contas simuladas e sem lembretes.
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
+          # Valores PÚBLICOS do servidor (aparecem no site de qualquer jeito; nada secreto aqui).
+          # Para trocar sem mexer neste arquivo, crie Variables com o mesmo nome em
+          # Settings > Secrets and variables > Actions > Variables.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://gfolpjjktthlotuzypgu.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdmb2xwamprdHRobG90dXp5cGd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTI2NzEsImV4cCI6MjExMzA4ODY3MX0.M0kWrXAK-vH7kogLEvsUZCGGKPf3vYDOymfWgSMme-0' }}
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY || 'BPDbLrdt3_uLA7_SS0vn4MHeLv4s-1ytTqQm47_OdVBqT196kXbqQHDcKNJ7pRmuOFOGEET1IasNY2295SPYCzM' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
