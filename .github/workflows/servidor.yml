@@ -1,13 +1,10 @@
 # Atualiza o servidor (Supabase): tabelas, regras de privacidade e a função de avisos.
-# Roda sozinho quando algo em supabase/ muda no ramo main, ou pelo botão "Run workflow".
+# Roda só pelo botão "Run workflow" (Actions > Atualizar servidor).
 # Precisa de 3 segredos em Settings > Secrets and variables > Actions > Secrets:
 #   SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_ID e SUPABASE_DB_PASSWORD.
 name: Atualizar servidor
 
 on:
-  push:
-    branches: [main]
-    paths: ['supabase/**']
   workflow_dispatch:
 
 permissions:
