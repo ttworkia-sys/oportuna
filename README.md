@@ -113,9 +113,9 @@ Como funciona:
 1. Crie uma conta em brevo.com.
 2. Em **Senders, Domains & Dedicated IPs > Senders**, adicione `oportunaaapp@gmail.com` e confirme pelo código que chega no Gmail.
 3. Em **SMTP & API > API Keys**, crie uma chave e anote.
-4. Em **SMTP & API > SMTP**, anote o servidor, a porta, o usuário e a senha SMTP. No Supabase, em
-   **Authentication > Emails > SMTP Settings**, ligue o SMTP próprio e preencha com esses dados (remetente
-   `oportunaaapp@gmail.com`, nome `Oportuna`). Sem isso, o Supabase só manda poucos e-mails de confirmação por hora.
+4. Os e-mails da conta (confirmação de cadastro) também saem pela API do Brevo, pela função `email-conta`
+   (Supabase > Authentication > Hooks > Send Email). Não precisa de SMTP. O segredo `SEND_EMAIL_HOOK_SECRET`
+   (formato `v1,whsec_...`) fica nos segredos da função e no gancho.
 
 **3. Chaves das notificações**
 No computador, rode `npm run chaves-push` (ou peça ao Claude). Saem duas linhas: a pública e a privada.
@@ -131,6 +131,7 @@ Cadastre (modelo em `supabase/functions/.env.example`):
 | `BREVO_API_KEY` | A chave do Brevo |
 | `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` | As duas chaves do passo 3 |
 | `VAPID_SUBJECT` | `mailto:oportunaaapp@gmail.com` |
+| `SEND_EMAIL_HOOK_SECRET` | O segredo do gancho de e-mail (Authentication > Hooks) |
 
 **5. GitHub (Settings > Secrets and variables > Actions)**
 - Aba **Variables** (públicas): `VITE_SUPABASE_URL` (Project URL), `VITE_SUPABASE_ANON_KEY` (anon public) e

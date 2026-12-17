@@ -452,7 +452,8 @@
 
   // A função de avisos é chamada pela tarefa agendada, que manda o segredo CRON_SECRET (e não um login).
   "functions": {
-    "enviar-avisos": { "verify_jwt": false }
+    "enviar-avisos": { "verify_jwt": false },
+    "email-conta": { "verify_jwt": false }
   },
 
   "edge_runtime": {

@@ -10,7 +10,7 @@ export interface Email {
   assunto: string;
   html: string;
   texto: string;
-  descadastro: string; // link do cabeçalho List-Unsubscribe
+  descadastro?: string; // link do cabeçalho List-Unsubscribe (só nos avisos)
 }
 
 export interface ConfigEmail {
@@ -34,7 +34,7 @@ export function configDoAmbiente(env: (k: string) => string | undefined): Config
 
 export async function enviarEmail(email: Email, c: ConfigEmail, fetcher: typeof fetch = fetch): Promise<void> {
   if (!c.remetente) throw new Error('Falta EMAIL_REMETENTE');
-  const cabecalhos = { 'List-Unsubscribe': `<${email.descadastro}>` };
+  const cabecalhos = email.descadastro ? { 'List-Unsubscribe': `<${email.descadastro}>` } : undefined;
 
   if (c.brevoKey) {
     const r = await fetcher(`${c.apiBase ?? 'https://api.brevo.com'}/v3/smtp/email`, {

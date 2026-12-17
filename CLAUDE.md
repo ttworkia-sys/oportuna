@@ -27,6 +27,6 @@ App de BUSCA de oportunidades acadêmicas gratuitas para estudantes (vestibulare
 ## Segurança
 - Cabeçalhos em `public/_headers` (Netlify/Cloudflare) e `vercel.json` (Vercel). A CSP só aceita o script embutido do `index.html` pelo código sha256; `npm test` avisa se ele mudar.
 - Senhas das contas locais: PBKDF2 (600 mil repetições). Contas de verdade: Supabase Auth (`*.supabase.co` já liberado em `connect-src`).
-- Lembretes: privacidade garantida por RLS no banco (nunca só no site). Avisos: `pg_cron` (a cada hora) → função `enviar-avisos` (protegida por `CRON_SECRET`) → Brevo/Resend e Web Push. Registro em `avisos_enviados` impede repetição; fuso America/Sao_Paulo; aviso às 8h.
+- Lembretes: privacidade garantida por RLS no banco (nunca só no site). Avisos: `pg_cron` (a cada hora) → função `enviar-avisos` (protegida por `CRON_SECRET`) → Brevo/Resend e Web Push. E-mails da conta: Send Email Hook → função `email-conta` → Brevo (sem SMTP). Registro em `avisos_enviados` impede repetição; fuso America/Sao_Paulo; aviso às 8h.
 - Chaves: só públicas no site (`VITE_*`). Segredos (service_role, Brevo, VAPID privada, CRON_SECRET) só em Supabase > Edge Functions > Secrets. Veja README > Contas, lembretes e avisos.
 - Datas e dados: sem fonte oficial = "Prazo no edital". `verificadoEm` = dia da última conferência.

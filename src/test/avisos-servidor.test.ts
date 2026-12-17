@@ -212,3 +212,36 @@ describe('Web Push', () => {
     expect(await enviarPush(inscricao, { a: 1 }, chaves, com(500))).toBe('falhou');
   });
 });
+
+describe('e-mail da conta (Send Email Hook)', async () => {
+  const { assinaturaValida, emailConta, linkConfirmacao } = await import('../../supabase/functions/_shared/email-conta');
+  const segredoB64 = btoa('segredo-de-teste-com-32-bytes!!!');
+  const segredo = `v1,whsec_${segredoB64}`;
+  const assinar = async (id: string, tempo: string, corpo: string) => {
+    const k = await crypto.subtle.importKey('raw', Uint8Array.from(atob(segredoB64), (c) => c.charCodeAt(0)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const s = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`${id}.${tempo}.${corpo}`));
+    return 'v1,' + btoa(String.fromCharCode(...new Uint8Array(s)));
+  };
+
+  it('aceita a assinatura certa e recusa a errada ou velha', async () => {
+    const corpo = '{"a":1}';
+    const agora = 1_800_000_000;
+    const sig = await assinar('msg_1', String(agora), corpo);
+    expect(await assinaturaValida(segredo, { id: 'msg_1', tempo: String(agora), assinatura: sig }, corpo, agora)).toBe(true);
+    expect(await assinaturaValida(segredo, { id: 'msg_1', tempo: String(agora), assinatura: sig }, '{"a":2}', agora)).toBe(false);
+    expect(await assinaturaValida(segredo, { id: 'msg_1', tempo: String(agora), assinatura: sig }, corpo, agora + 600)).toBe(false);
+    expect(await assinaturaValida(segredo, { id: 'msg_1', tempo: String(agora), assinatura: null }, corpo, agora)).toBe(false);
+  });
+
+  it('monta o link de confirmação e o e-mail em português, sem HTML injetado', () => {
+    const link = linkConfirmacao('https://x.supabase.co', {
+      user: { email: 'a@b.c' },
+      email_data: { token_hash: 'abc', email_action_type: 'signup', redirect_to: 'https://site/oportuna/' },
+    }, 'https://site/');
+    expect(link).toBe('https://x.supabase.co/auth/v1/verify?token=abc&type=signup&redirect_to=https%3A%2F%2Fsite%2Foportuna%2F');
+    const e = emailConta('signup', link + '"><script>');
+    expect(e.assunto).toBe('Confirme seu e-mail na Oportuna');
+    expect(e.html).toContain('Confirmar meu e-mail');
+    expect(e.html).not.toContain('<script>');
+  });
+});
