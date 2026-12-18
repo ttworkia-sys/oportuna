@@ -203,9 +203,11 @@ Para esconder uma oportunidade: `update public.oportunidades_coletadas set ocult
 3. Se estiver certo, troque `conferida: false` por `true`, rode `npm test` e mande para o GitHub.
    Depois rode **Actions > Atualizar servidor** para publicar a função com a fonte nova.
 
-As fontes iniciais (CAPES, CNPq, MEC, Inep, USP, FAPESP, IFSP, UnB, UFRJ e UFSC) foram escritas sem
-poder abrir os sites no ambiente de trabalho: confirme cada uma com o **Testar fontes**. Fonte que não responde
-só aparece como erro no relatório; a coleta das outras continua.
+As fontes iniciais (15, conferidas no teste de 18/12/2026) cobrem as 5 regiões: USP, FAPESP, Unesp, UFRJ, UFJF,
+Ufes, UFPR, UFSC, UFRGS, UFSM, UnB, UFG, UFMS, IFPE e Ufam. Ficaram de fora, por enquanto: os feeds de notícias
+da CAPES, CNPq, MEC e Inep (os endereços RSS do gov.br não existem), o IFSP (bloqueia acesso automático) e sites
+que não responderam a tempo (UFBA, UFPE, Fiocruz). Fonte que deixar de responder só aparece como erro no
+relatório; a coleta das outras continua.
 
 Arquivos: `supabase/functions/coletar-oportunidades/` (função), `supabase/functions/_shared/coleta/` (fontes, leitura,
 regras), `supabase/migrations/20261218120000_oportunidades_coletadas.sql` (banco), `src/services/coletadas.ts` e
