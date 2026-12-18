@@ -28,7 +28,27 @@ export interface Opcoes {
 
 const AGENTE = 'OportunaColetor/1.0 (+https://ttworkia-sys.github.io/oportuna/)';
 
+/** Motivo legível de uma falha de conexão (DNS, certificado, conexão recusada...). */
+export function motivoDoErro(e: unknown): string {
+  const err = e as Error & { cause?: { code?: string; message?: string } };
+  const causa = err.cause?.code ?? err.cause?.message;
+  return causa ? `${err.message} (${causa})` : err.message;
+}
+
+const esperar = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+
 async function baixar(url: string, o: Opcoes, headers: Record<string, string> = {}): Promise<string> {
+  try {
+    return await baixarUmaVez(url, o, headers);
+  } catch (e) {
+    // Falha de conexão (não resposta HTTP): tenta de novo uma vez, depois de uma pausa.
+    if ((e as Error).message.startsWith('respondeu ')) throw e;
+    await esperar(o.fetcher ? 0 : 2000);
+    return await baixarUmaVez(url, o, headers);
+  }
+}
+
+async function baixarUmaVez(url: string, o: Opcoes, headers: Record<string, string> = {}): Promise<string> {
   const f = o.fetcher ?? fetch;
   const r = await f(url, {
     headers: { 'User-Agent': AGENTE, Accept: 'application/rss+xml, application/atom+xml, application/json, text/xml;q=0.9, */*;q=0.5', ...headers },
@@ -68,11 +88,30 @@ export async function lerFonte(fonte: Fonte, o: Opcoes): Promise<ItemBruto[]> {
   return itens;
 }
 
-/** Coleta todas as fontes ativas (umas em paralelo com as outras). Uma fonte com erro não para as demais. */
+/** Roda `tarefa` em cada item, no máximo `limite` ao mesmo tempo, mantendo a ordem. */
+async function emLotes<T, R>(itens: T[], limite: number, tarefa: (item: T) => Promise<R>): Promise<R[]> {
+  const saida: R[] = new Array(itens.length);
+  let proximo = 0;
+  const trabalhador = async () => {
+    while (proximo < itens.length) {
+      const i = proximo++;
+      saida[i] = await tarefa(itens[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limite, itens.length) }, trabalhador));
+  return saida;
+}
+
+/**
+ * Coleta todas as fontes ativas (no máximo 6 ao mesmo tempo, para não sobrecarregar
+ * a rede nem os sites). Uma fonte com erro não para as demais.
+ */
 export async function coletarTudo(fontes: Fonte[], o: Opcoes): Promise<{ registros: Registro[]; relatorio: RelatorioFonte[] }> {
   const ativas = fontes.filter((f) => f.ativa && (f.tipo !== 'busca' || o.chaveBusca));
-  const resultados = await Promise.all(
-    ativas.map(async (fonte) => {
+  const resultados = await emLotes(
+    ativas,
+    6,
+    async (fonte) => {
       const rel: RelatorioFonte = { fonte: fonte.id, ok: true, itens: 0, aceitos: 0, descartes: {} };
       const aceitos: Registro[] = [];
       try {
@@ -85,11 +124,11 @@ export async function coletarTudo(fontes: Fonte[], o: Opcoes): Promise<{ registr
         }
       } catch (e) {
         rel.ok = false;
-        rel.erro = (e as Error).message.slice(0, 200);
+        rel.erro = motivoDoErro(e).slice(0, 200);
       }
       rel.aceitos = aceitos.length;
       return { rel, aceitos };
-    }),
+    },
   );
   return {
     registros: semRepetidos(resultados.flatMap((r) => r.aceitos)),
