@@ -483,6 +483,29 @@ export const OPORTUNIDADES: Oportunidade[] = [
     linkOficial: 'https://www.gov.br/mec/pt-br/pe-de-meia',
     verificadoEm: '2026-12-12',
   },
+  {
+    id: 'op-042',
+    slug: 'curso-fisica-enem-2027-italo-lima',
+    publico: ['medio'],
+    titulo: 'Curso de física para o Enem 2027',
+    instituicao: 'Curso de Física, Prof. Italo Lima',
+    categoria: 'cursos',
+    status: 'aberta',
+    local: 'Online',
+    modalidade: 'Online',
+    custo: 'Pago: R$ 47,99 por mês',
+    resumo:
+      'Curso de física para o Enem 2027 com o professor Italo Lima. Aulas online ao vivo e gravadas, às segundas, às 19h. Inscrições abertas enquanto houver vagas.',
+    requisitos: [],
+    documentos: [],
+    passoAPasso: [
+      'Fale com o curso pelo WhatsApp',
+      'Inclui grupo exclusivo no WhatsApp, monitores para tirar dúvidas e material em PDF',
+    ],
+    linkOficial:
+      'https://api.whatsapp.com/send/?phone=558981068701&text=Ol%C3%A1%2C+tenho+interesse+no+curso&type=phone_number&app_absent=0',
+    verificadoEm: '2026-12-18',
+  },
 ];
 
 export function getOportunidade(slug: string, lista: Oportunidade[] = OPORTUNIDADES): Oportunidade | undefined {
