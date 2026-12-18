@@ -6,7 +6,7 @@ import { OpportunityCard } from '../components/opportunity/OpportunityCard';
 import { SearchBox } from '../components/search/SearchBox';
 import { SITE } from '../config/site';
 import { CATEGORIAS } from '../data/categorias';
-import { OPORTUNIDADES } from '../data/oportunidades';
+import { useOportunidades } from '../app/OportunidadesProvider';
 import { compararPorPrazo, getStatus } from '../lib/dates';
 import { subir, useUmaVezPorSessao } from '../lib/motion';
 import { usePageMeta } from '../lib/seo';
@@ -28,7 +28,8 @@ export default function Home() {
   const entrada = useUmaVezPorSessao('home');
   const inicial = entrada ? 'hidden' : false;
 
-  const ordenadas = [...OPORTUNIDADES].sort((a, b) => compararPorPrazo(a, b));
+  const { oportunidades } = useOportunidades();
+  const ordenadas = [...oportunidades].sort((a, b) => compararPorPrazo(a, b));
   const abertas = ordenadas.filter((o) => getStatus(o) === 'aberta');
   const temAbertas = abertas.length > 0;
   const cards = (temAbertas ? abertas : ordenadas).slice(0, 6);

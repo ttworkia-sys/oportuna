@@ -158,6 +158,59 @@ Nunca coloque a chave **service_role** nem a chave privada VAPID no código ou n
   `src/components/lembretes/`
 - Notificações: `public/sw.js` e `public/manifest.webmanifest`
 
+## Oportunidades de todo o Brasil (coleta automática)
+
+Além das oportunidades conferidas à mão (`src/data/oportunidades.ts`), o site mostra oportunidades
+encontradas **todo dia** em sites oficiais de todo o Brasil: governo, universidades, institutos federais e
+fundações de pesquisa.
+
+Como funciona:
+
+- Às 6h20 (horário de Brasília), a tarefa agendada do banco chama a função `coletar-oportunidades`.
+- A função lê cada fonte da lista (feeds RSS, API do WordPress e, se ligada, busca em sites oficiais),
+  guarda só o que é **oportunidade com chamada para estudantes** e descarta o resto (resultados, gabaritos,
+  concursos para servidores, notícias comuns).
+- **Nada é inventado**: título, resumo e link vêm da fonte. O prazo só é preenchido quando o texto diz com
+  todas as letras ("inscrições até 15/03/2027"), e o trecho fica visível na página. Sem isso: "Prazo no edital".
+- Só entram links do **domínio oficial** da fonte. Link de outro site é descartado.
+- **Sem repetidas**: o mesmo link (com ou sem "www", com ou sem rastreio) ou o mesmo título da mesma
+  instituição vira uma linha só. A que já está conferida à mão sempre vence.
+- **Situação**: prazo vencido → Encerrada; a fonte disse "inscrições encerradas" → Encerrada; encerrada há mais
+  de 60 dias ou sem prazo e publicada há mais de 150 dias → sai da lista; link que sumiu (erro 404) duas vezes
+  seguidas → sai da lista.
+- No site, cada uma mostra a **fonte original**. Em Explorar dá para filtrar por **Estado** e por **Origem**
+  (conferidas pela Oportuna ou encontradas em sites oficiais) e ordenar por **Mais recentes**.
+
+### Ligar (uma vez só, depois do passo a passo de Contas, lembretes e avisos)
+
+1. Rode **Actions > Atualizar servidor > Run workflow**. Ele cria a tabela e publica a função de coleta.
+2. Pronto: a tarefa diária usa os mesmos segredos do Vault dos avisos. Para rodar na hora, no SQL Editor:
+   `select public.disparar_coleta();`
+3. (Opcional) Busca em sites oficiais de todo o Brasil: crie uma chave em api-dashboard.search.brave.com e cadastre
+   como `BRAVE_SEARCH_API_KEY` em Supabase > Edge Functions > Secrets (e em GitHub > Secrets, para o teste de fontes).
+
+Para ver como foi cada coleta: SQL Editor > `select feita_em, resumo from public.coletas order by feita_em desc limit 5;`
+Para esconder uma oportunidade: `update public.oportunidades_coletadas set oculta = true where slug = 'o-slug';`
+
+### Como adicionar uma fonte nova
+
+1. Abra `supabase/functions/_shared/coleta/fontes.ts`, copie um bloco e troque os valores. Use só sites oficiais.
+   - `tipo: 'rss'`: endereço de um feed RSS ou Atom (sites gov.br costumam ter `.../noticias/RSS`; WordPress, `/feed/`).
+   - `tipo: 'wordpress'`: endereço do site WordPress e os `termos` de busca.
+   - `dominios`: o domínio dos links aceitos. `uf`: sigla do estado, ou `null` se for nacional.
+2. Rode **Actions > Testar fontes > Run workflow** (dá para informar só o id da fonte nova). Ele mostra se a fonte
+   respondeu, quantos itens trouxe e quais viraram oportunidades, **sem gravar nada**.
+3. Se estiver certo, troque `conferida: false` por `true`, rode `npm test` e mande para o GitHub.
+   Depois rode **Actions > Atualizar servidor** para publicar a função com a fonte nova.
+
+As fontes iniciais (CAPES, CNPq, MEC, Inep, USP, FAPESP, IFSP, UnB, UFRJ e UFSC) foram escritas sem
+poder abrir os sites no ambiente de trabalho: confirme cada uma com o **Testar fontes**. Fonte que não responde
+só aparece como erro no relatório; a coleta das outras continua.
+
+Arquivos: `supabase/functions/coletar-oportunidades/` (função), `supabase/functions/_shared/coleta/` (fontes, leitura,
+regras), `supabase/migrations/20261218120000_oportunidades_coletadas.sql` (banco), `src/services/coletadas.ts` e
+`src/app/OportunidadesProvider.tsx` (site).
+
 ## Contato
 
 O e-mail de contato (oportunaaapp@gmail.com) fica em `src/config/site.ts`, no campo `contato`.
@@ -169,9 +222,10 @@ npm test
 ```
 
 Confere datas, busca, filtros, alertas, recomendações, calendário, lembretes, o e-mail e as notificações de aviso,
-os dados das oportunidades e os cabeçalhos de segurança.
+os dados das oportunidades, a coleta automática (leitura de RSS/Atom/WordPress, regras, prazos, repetidas) e os
+cabeçalhos de segurança.
 
-Testes do banco (privacidade entre contas, horário dos avisos, sem repetição), com o Supabase local ligado
+Testes do banco (privacidade entre contas, horário dos avisos, sem repetição, oportunidades coletadas), com o Supabase local ligado
 (`npx supabase start`, precisa do Docker):
 
 ```bash

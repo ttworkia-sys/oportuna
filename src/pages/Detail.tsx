@@ -2,14 +2,16 @@ import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Share2, Wallet } from 'l
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useOportunidades } from '../app/OportunidadesProvider';
 import { useSaved } from '../app/SavedProvider';
 import { OpenO } from '../components/brand/OpenO';
 import { OpportunityCard } from '../components/opportunity/OpportunityCard';
 import { SaveButton } from '../components/opportunity/SaveButton';
 import { Accordion } from '../components/ui/Accordion';
+import { PageSkeleton } from '../components/ui/Skeleton';
 import { StatusChip } from '../components/ui/StatusChip';
 import { getCategoria } from '../data/categorias';
-import { getOportunidade, OPORTUNIDADES, type Oportunidade } from '../data/oportunidades';
+import { getFonte, getOportunidade, type Oportunidade } from '../data/oportunidades';
 import { baixarIcs, gerarIcs } from '../lib/calendario';
 import { compararPorPrazo, formatarData, getPrazo, getStatus } from '../lib/dates';
 import { DUR, EASE_IN, EASE_OUT } from '../lib/motion';
@@ -41,13 +43,42 @@ function BotaoOficial({ o, className = '' }: { o: Oportunidade; className?: stri
 
 export default function Detail() {
   const { slug = '' } = useParams();
-  const o = getOportunidade(slug);
-  usePageMeta(o ? o.titulo : 'Oportunidade não encontrada', o?.resumo);
-  if (!o) return <NotFound />;
-  return <DetalheConteudo key={o.id} o={o} />;
+  const { oportunidades, carregando } = useOportunidades();
+  const o = getOportunidade(slug, oportunidades);
+  usePageMeta(o ? o.titulo : carregando ? 'Carregando' : 'Oportunidade não encontrada', o?.resumo);
+  // As encontradas em sites oficiais chegam do servidor: espera antes de dizer que não existe.
+  if (!o) return carregando ? <PageSkeleton /> : <NotFound />;
+  return <DetalheConteudo key={o.id} o={o} todas={oportunidades} />;
 }
 
-function DetalheConteudo({ o }: { o: Oportunidade }) {
+/** De onde veio a oportunidade, com link para a fonte original. */
+function LinhaFonte({ o }: { o: Oportunidade }) {
+  const fonte = getFonte(o);
+  const link = (
+    <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+      {fonte.nome}
+      <span className="sr-only"> (abre em nova aba)</span>
+    </a>
+  );
+  if (fonte.tipo === 'automatica') {
+    return (
+      <p className="verificado">
+        Fonte: {link}
+        {fonte.coletadaEm && <> · Encontrada automaticamente em {formatarData(fonte.coletadaEm)}</>}
+        {o.verificadoEm && <> · Conferida na fonte em {formatarData(o.verificadoEm)}</>}. Confira prazos e regras no site
+        oficial.
+      </p>
+    );
+  }
+  return (
+    <p className="verificado">
+      Fonte: {link}
+      {o.verificadoEm && <> · Verificado em {formatarData(o.verificadoEm)}</>}
+    </p>
+  );
+}
+
+function DetalheConteudo({ o, todas }: { o: Oportunidade; todas: Oportunidade[] }) {
   const navigate = useNavigate();
   const { key } = useLocation();
   const { avisar } = useSaved();
@@ -55,7 +86,7 @@ function DetalheConteudo({ o }: { o: Oportunidade }) {
   const Icone = cat.icone;
   const status = getStatus(o);
   const prazo = getPrazo(o);
-  const parecidas = OPORTUNIDADES.filter((x) => x.categoria === o.categoria && x.id !== o.id)
+  const parecidas = todas.filter((x) => x.categoria === o.categoria && x.id !== o.id)
     .sort((a, b) => compararPorPrazo(a, b))
     .slice(0, 3);
 
@@ -162,7 +193,7 @@ function DetalheConteudo({ o }: { o: Oportunidade }) {
           </dt>
           <dd>
             {o.local}
-            <span className="fato-extra">{o.modalidade}</span>
+            {o.modalidade && <span className="fato-extra">{o.modalidade}</span>}
           </dd>
         </div>
         <div className="fato">
@@ -186,11 +217,17 @@ function DetalheConteudo({ o }: { o: Oportunidade }) {
           Compartilhar
         </button>
       </div>
-      {o.verificadoEm && <p className="verificado">Verificado em {formatarData(o.verificadoEm)}</p>}
+      <LinhaFonte o={o} />
 
       <div className="acordeoes">
         <Accordion titulo="Sobre" aberto>
           <p>{o.resumo}</p>
+          {o.prazoTrecho && (
+            <figure className="trecho-fonte">
+              <blockquote>{o.prazoTrecho}</blockquote>
+              <figcaption>Trecho da fonte de onde saiu o prazo</figcaption>
+            </figure>
+          )}
         </Accordion>
         <Accordion titulo="Requisitos">
           {o.requisitos.length ? (

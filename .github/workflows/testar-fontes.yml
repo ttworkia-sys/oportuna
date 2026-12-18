@@ -1,0 +1,32 @@
+# Testa as fontes de oportunidades (RSS, APIs) SEM gravar nada no banco.
+# Mostra quais respondem, quantos itens trazem e quais viraram oportunidades.
+# Rode em Actions > Testar fontes > Run workflow (por exemplo, depois de adicionar uma fonte).
+# Segredo opcional: BRAVE_SEARCH_API_KEY (testa também a busca em sites oficiais).
+name: Testar fontes
+
+on:
+  workflow_dispatch:
+    inputs:
+      fontes:
+        description: 'Ids das fontes separados por espaço (vazio = todas)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Testar
+        env:
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          FONTES: ${{ inputs.fontes }}
+        run: npm run testar-fontes -- $FONTES

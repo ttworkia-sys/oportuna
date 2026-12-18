@@ -2,7 +2,9 @@ import type { Nivel } from '../services/profile';
 import type { CategoriaId } from './categorias';
 
 /**
- * TODAS as oportunidades do site ficam neste arquivo.
+ * As oportunidades CONFERIDAS À MÃO ficam neste arquivo.
+ * As coletadas automaticamente em fontes oficiais vêm do banco (veja
+ * `src/services/coletadas.ts` e `supabase/functions/coletar-oportunidades/`).
  * Veja o README.md para aprender a cadastrar uma nova.
  *
  * Regras:
@@ -16,6 +18,18 @@ import type { CategoriaId } from './categorias';
 export type Status = 'aberta' | 'em-breve' | 'encerrada';
 export type Modalidade = 'Online' | 'Presencial' | 'Presencial e online';
 
+/** De onde a oportunidade veio. */
+export interface Fonte {
+  /** Conferida à mão (curadoria) ou coletada automaticamente de uma fonte oficial. */
+  tipo: 'curadoria' | 'automatica';
+  /** Ex.: "CAPES, notícias". */
+  nome: string;
+  /** Página da fonte. */
+  url: string;
+  /** Dia em que a coleta encontrou a oportunidade (AAAA-MM-DD). */
+  coletadaEm?: string;
+}
+
 export interface Oportunidade {
   id: string;
   slug: string;
@@ -26,7 +40,10 @@ export interface Oportunidade {
   inscricaoInicio?: string;
   inscricaoFim?: string;
   local: string;
-  modalidade: Modalidade;
+  /** Sigla do estado ('PE', 'SP'...). Sem sigla = todo o Brasil, online ou exterior. */
+  uf?: string;
+  /** Sem modalidade = a fonte não informou (o site manda conferir no edital). */
+  modalidade?: Modalidade;
   custo: string;
   resumo: string;
   requisitos: string[];
@@ -36,6 +53,9 @@ export interface Oportunidade {
   verificadoEm?: string;
   /** Para quem é, quando a fonte oficial diz (usado nas recomendações). */
   publico?: Exclude<Nivel, ''>[];
+  /** Só nas coletadas: a fonte e o trecho do texto de onde saiu o prazo. */
+  fonte?: Fonte;
+  prazoTrecho?: string;
 }
 
 export const OPORTUNIDADES: Oportunidade[] = [
@@ -465,6 +485,23 @@ export const OPORTUNIDADES: Oportunidade[] = [
   },
 ];
 
-export function getOportunidade(slug: string): Oportunidade | undefined {
-  return OPORTUNIDADES.find((o) => o.slug === slug);
+export function getOportunidade(slug: string, lista: Oportunidade[] = OPORTUNIDADES): Oportunidade | undefined {
+  return lista.find((o) => o.slug === slug);
+}
+
+/** Estado da oportunidade: o campo `uf` ou a sigla no fim do local ("Recife (PE)"). */
+export function getUf(o: Oportunidade): string | undefined {
+  return o.uf ?? /\(([A-Z]{2})\)\s*$/.exec(o.local)?.[1];
+}
+
+/** A fonte de qualquer oportunidade: as conferidas à mão têm como fonte o próprio site oficial. */
+export function getFonte(o: Oportunidade): Fonte {
+  if (o.fonte) return o.fonte;
+  let nome = o.linkOficial;
+  try {
+    nome = new URL(o.linkOficial).hostname.replace(/^www\./, '');
+  } catch {
+    /* link inválido: mostra como está */
+  }
+  return { tipo: 'curadoria', nome, url: o.linkOficial };
 }

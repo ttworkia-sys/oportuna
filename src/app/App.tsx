@@ -4,6 +4,7 @@ import Home from '../pages/Home';
 import { Layout } from './Layout';
 import { AppRoutes } from './routes';
 import { AuthProvider } from './AuthProvider';
+import { OportunidadesProvider } from './OportunidadesProvider';
 import { SavedProvider } from './SavedProvider';
 
 /**
@@ -15,6 +16,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <HashRouter>
         <AuthProvider>
+          <OportunidadesProvider>
           <SavedProvider>
             <Routes>
               <Route element={<Layout />}>
@@ -23,6 +25,7 @@ export default function App() {
               </Route>
             </Routes>
           </SavedProvider>
+          </OportunidadesProvider>
         </AuthProvider>
       </HashRouter>
     </MotionConfig>

@@ -105,6 +105,9 @@ export default function Privacy() {
               </li>
             )}
             <li>Suas preferências: modo escuro, avisos de prazo e se você já viu o aviso de cookies.</li>
+            {temServidor && (
+              <li>Uma cópia da lista de oportunidades encontradas em sites oficiais, para o site abrir mais rápido.</li>
+            )}
           </ul>
           <p>
             Esses dados usam o armazenamento local do navegador (localStorage)

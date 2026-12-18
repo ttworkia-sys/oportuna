@@ -1156,3 +1156,19 @@ body:has(.cta-fixo) .toast-area {
 .auth-confirmar p {
   margin: 0;
 }
+
+/* Detalhes: trecho da fonte de onde saiu o prazo (oportunidades coletadas) */
+.trecho-fonte {
+  margin: var(--s-2) 0 0;
+  padding-left: var(--s-2);
+  border-left: 3px solid var(--sky);
+}
+.trecho-fonte blockquote {
+  margin: 0;
+  font-style: italic;
+}
+.trecho-fonte figcaption {
+  margin-top: var(--s-1);
+  font-size: var(--fs-1);
+  color: var(--text-muted);
+}

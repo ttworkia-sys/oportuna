@@ -1,15 +1,16 @@
 import { useEffect, useMemo } from 'react';
-import { OPORTUNIDADES } from '../data/oportunidades';
 import { getAlertas, textoAlerta } from '../lib/alertas';
 import { isoDe } from '../lib/calendario';
 import { lerAlertas, gravarAlertas } from '../services/preferencias';
 import { useAuth } from './AuthProvider';
+import { useOportunidades } from './OportunidadesProvider';
 import { useSaved } from './SavedProvider';
 
 /** Alertas de prazo das oportunidades salvas (próximos 30 dias). */
 export function useAlertas() {
   const { salvos } = useSaved();
-  return useMemo(() => getAlertas(OPORTUNIDADES.filter((o) => salvos.includes(o.id))), [salvos]);
+  const { oportunidades } = useOportunidades();
+  return useMemo(() => getAlertas(oportunidades.filter((o) => salvos.includes(o.id))), [salvos, oportunidades]);
 }
 
 export const notificacoesSuportadas = () => typeof window !== 'undefined' && 'Notification' in window;

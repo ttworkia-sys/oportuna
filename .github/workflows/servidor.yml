@@ -1,4 +1,4 @@
-# Atualiza o servidor (Supabase): tabelas, regras de privacidade e a função de avisos.
+# Atualiza o servidor (Supabase): tabelas, regras de privacidade, a função de avisos e a de coleta.
 # Roda só pelo botão "Run workflow" (Actions > Atualizar servidor).
 # Precisa de 3 segredos em Settings > Secrets and variables > Actions > Secrets:
 #   SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_ID e SUPABASE_DB_PASSWORD.
@@ -40,3 +40,5 @@ jobs:
         run: npx supabase db push --include-all
       - name: Publicar a função de avisos
         run: npx supabase functions deploy enviar-avisos --no-verify-jwt --project-ref "$PROJETO"
+      - name: Publicar a função de coleta de oportunidades
+        run: npx supabase functions deploy coletar-oportunidades --no-verify-jwt --project-ref "$PROJETO"

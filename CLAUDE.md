@@ -1,13 +1,13 @@
 # Oportuna
 
 ## Produto
-App de BUSCA de oportunidades acadêmicas gratuitas para estudantes (vestibulares, bolsas, cursos, eventos, competições, intercâmbios, programas educacionais). Meta: achar uma oportunidade em até 3 toques. Mobile-first: 375 → 768 → 1280.
+App de BUSCA de oportunidades acadêmicas gratuitas para estudantes de todo o Brasil (vestibulares, bolsas, cursos, eventos, competições, intercâmbios, programas educacionais, estágios). Meta: achar uma oportunidade em até 3 toques. Mobile-first: 375 → 768 → 1280.
 
 ## Regras
 - Uma tarefa e uma ação principal por tela. A Home não explica o projeto (isso fica em Sobre).
 - PT-BR, textos curtos, maiúscula só na primeira palavra. Botões dizem o que acontece ("Ir para o site oficial", "Ver 12 resultados").
 - Nunca invente dados, datas, números, depoimentos ou e-mails. Sem data oficial = "Prazo no edital".
-- Todas as oportunidades em `src/data/oportunidades.ts`. Status calculado pelas datas (`src/lib/dates.ts`).
+- Conferidas à mão em `src/data/oportunidades.ts`; coletadas todo dia de fontes oficiais vêm do banco (`oportunidades_coletadas`). Telas usam `useOportunidades()` (`src/app/OportunidadesProvider.tsx`), nunca `OPORTUNIDADES` direto. Status calculado pelas datas (`src/lib/dates.ts`).
 - Dados do usuário passam por `src/services/`. Com `VITE_SUPABASE_URL`, contas, lembretes, salvos e perfil vão para o Supabase (`servidor.ts`, `sincronizar.ts`: localStorage é a cópia rápida, mudanças vão para o servidor ou ficam numa fila); sem ele, tudo fica no localStorage como antes. "Esqueci minha senha" em `pages/NovaSenha.tsx`.
 - Proibido: gradientes decorativos, CAIXA ALTA espaçada, "→" em todo botão, palavra do título em outra cor, numeração falsa, cards sem necessidade, mesma sombra em tudo.
 - Funções: busca, Explorar com filtros, Detalhes, Salvos, Painel (alertas de prazo dos salvos, recomendações), Calendário (com arquivo .ics e lembretes pessoais com aviso por e-mail/push), Perfil (avisos), modo escuro, aviso de cookies e Política de privacidade.
@@ -30,3 +30,4 @@ App de BUSCA de oportunidades acadêmicas gratuitas para estudantes (vestibulare
 - Lembretes: privacidade garantida por RLS no banco (nunca só no site). Avisos: `pg_cron` (a cada hora) → função `enviar-avisos` (protegida por `CRON_SECRET`) → Brevo/Resend e Web Push. E-mails da conta: Send Email Hook → função `email-conta` → Brevo (sem SMTP). Registro em `avisos_enviados` impede repetição; fuso America/Sao_Paulo; aviso às 8h.
 - Chaves: só públicas no site (`VITE_*`). Segredos (service_role, Brevo, VAPID privada, CRON_SECRET) só em Supabase > Edge Functions > Secrets. Veja README > Contas, lembretes e avisos.
 - Datas e dados: sem fonte oficial = "Prazo no edital". `verificadoEm` = dia da última conferência.
+- Coleta: `pg_cron` (diária, 9h20 UTC) → função `coletar-oportunidades` (protegida por `CRON_SECRET`). Fontes em `supabase/functions/_shared/coleta/fontes.ts` (só domínios oficiais; testar com `npm run testar-fontes` ou Actions > Testar fontes). Prazo só com trecho da fonte (`prazo_trecho`). Tabela com leitura pública só das visíveis (RLS) e escrita só pelo servidor.

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCategoria } from '../../data/categorias';
-import { OPORTUNIDADES } from '../../data/oportunidades';
+import { useOportunidades } from '../../app/OportunidadesProvider';
 import { DUR } from '../../lib/motion';
 import { buscar } from '../../lib/search';
 
@@ -21,6 +21,7 @@ export function SearchBox({ valorInicial = '', exemplos }: { valorInicial?: stri
   const [focado, setFocado] = useState(false);
   const [exemplo, setExemplo] = useState(0);
   const reduzir = useReducedMotion();
+  const { oportunidades } = useOportunidades();
 
   // Exemplos que se alternam no campo (fade de 200ms). Param ao focar e com "reduzir movimento".
   useEffect(() => {
@@ -29,7 +30,7 @@ export function SearchBox({ valorInicial = '', exemplos }: { valorInicial?: stri
     return () => window.clearInterval(t);
   }, [exemplos, reduzir, focado, q]);
 
-  const sugestoes = useMemo(() => (q.trim() ? buscar(OPORTUNIDADES, q).slice(0, 5) : []), [q]);
+  const sugestoes = useMemo(() => (q.trim() ? buscar(oportunidades, q).slice(0, 5) : []), [q, oportunidades]);
   // última opção: ver todos os resultados da busca
   const total = sugestoes.length + (q.trim() ? 1 : 0);
   const mostrar = aberta && total > 0;

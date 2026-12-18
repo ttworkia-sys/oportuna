@@ -2,24 +2,27 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useOportunidades } from '../app/OportunidadesProvider';
 import { PageHeader } from '../components/layout/PageHeader';
 import { OpenO } from '../components/brand/OpenO';
 import { OpportunityCard } from '../components/opportunity/OpportunityCard';
 import { Sheet } from '../components/ui/Sheet';
 import { CATEGORIAS, type CategoriaId } from '../data/categorias';
-import { OPORTUNIDADES } from '../data/oportunidades';
 import { DUR, EASE_IN, EASE_OUT } from '../lib/motion';
 import { usePageMeta } from '../lib/seo';
 import {
   aplicarFiltros,
   contarFiltrosPainel,
+  ESTADOS,
   FILTROS_VAZIOS,
   lerFiltros,
+  ORIGENS,
   paraParams,
   PRAZOS,
   SITUACOES,
   type Filtros,
   type Ordem,
+  type Origem,
 } from '../lib/url-filters';
 
 const plural = (n: number) => (n === 1 ? '1 oportunidade' : `${n} oportunidades`);
@@ -29,11 +32,12 @@ export default function Explore() {
   usePageMeta('Explorar', 'Busque e filtre bolsas, olimpíadas, cursos, intercâmbios e outras oportunidades gratuitas.');
   const [params, setParams] = useSearchParams();
   const filtros = useMemo(() => lerFiltros(params), [params]);
-  const resultados = useMemo(() => aplicarFiltros(OPORTUNIDADES, filtros), [filtros]);
+  const { oportunidades } = useOportunidades();
+  const resultados = useMemo(() => aplicarFiltros(oportunidades, filtros), [oportunidades, filtros]);
 
   const [painelAberto, setPainelAberto] = useState(false);
   const [rascunho, setRascunho] = useState<Filtros>(filtros);
-  const contagemRascunho = useMemo(() => aplicarFiltros(OPORTUNIDADES, rascunho).length, [rascunho]);
+  const contagemRascunho = useMemo(() => aplicarFiltros(oportunidades, rascunho).length, [oportunidades, rascunho]);
   const buscaRef = useRef<HTMLInputElement>(null);
 
   const atualizar = useCallback(
@@ -47,7 +51,7 @@ export default function Explore() {
   };
   const fecharPainel = useCallback(() => setPainelAberto(false), []);
   const aplicarPainel = () => {
-    atualizar({ situacao: rascunho.situacao, prazo: rascunho.prazo });
+    atualizar({ situacao: rascunho.situacao, prazo: rascunho.prazo, uf: rascunho.uf, origem: rascunho.origem });
     setPainelAberto(false);
   };
 
@@ -68,6 +72,24 @@ export default function Explore() {
             chave: 'prazo',
             nome: PRAZOS.find((x) => x.id === filtros.prazo)?.nome ?? '',
             remover: () => atualizar({ prazo: null }),
+          },
+        ]
+      : []),
+    ...(filtros.uf
+      ? [
+          {
+            chave: 'uf',
+            nome: ESTADOS.find((e) => e.uf === filtros.uf)?.nome ?? filtros.uf,
+            remover: () => atualizar({ uf: null }),
+          },
+        ]
+      : []),
+    ...(filtros.origem
+      ? [
+          {
+            chave: 'origem',
+            nome: ORIGENS.find((x) => x.id === filtros.origem)?.nome ?? '',
+            remover: () => atualizar({ origem: null }),
           },
         ]
       : []),
@@ -147,6 +169,7 @@ export default function Explore() {
           <span className="sr-only">Ordenar por</span>
           <select value={filtros.ordem} onChange={(e) => atualizar({ ordem: e.target.value as Ordem })}>
             <option value="prazo">Prazo mais próximo</option>
+            <option value="recentes">Mais recentes</option>
             <option value="az">A–Z</option>
           </select>
         </label>
@@ -213,7 +236,7 @@ export default function Explore() {
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => setRascunho((r) => ({ ...r, situacao: [], prazo: null }))}
+              onClick={() => setRascunho((r) => ({ ...r, situacao: [], prazo: null, uf: null, origem: null }))}
             >
               Limpar
             </button>
@@ -271,6 +294,50 @@ export default function Explore() {
             ))}
           </div>
           <p className="grupo-dica">Mostra só inscrições abertas que terminam nesse período.</p>
+        </fieldset>
+        <fieldset className="grupo">
+          <legend>Estado</legend>
+          <label className="campo-caixa">
+            <span className="sr-only">Estado</span>
+            <select
+              value={rascunho.uf ?? ''}
+              onChange={(e) => setRascunho((r) => ({ ...r, uf: e.target.value || null }))}
+            >
+              <option value="">Todo o Brasil</option>
+              {ESTADOS.map((e) => (
+                <option key={e.uf} value={e.uf}>
+                  {e.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="grupo-dica">Mostra as do estado e as que valem para todo o Brasil ou são online.</p>
+        </fieldset>
+        <fieldset className="grupo">
+          <legend>Origem</legend>
+          <div className="grupo-opcoes">
+            <label className="opcao">
+              <input
+                type="radio"
+                name="origem"
+                checked={rascunho.origem === null}
+                onChange={() => setRascunho((r) => ({ ...r, origem: null }))}
+              />
+              <span>Todas</span>
+            </label>
+            {ORIGENS.map((x) => (
+              <label key={x.id} className="opcao">
+                <input
+                  type="radio"
+                  name="origem"
+                  checked={rascunho.origem === x.id}
+                  onChange={() => setRascunho((r) => ({ ...r, origem: x.id as Origem }))}
+                />
+                <span>{x.nome}</span>
+              </label>
+            ))}
+          </div>
+          <p className="grupo-dica">As encontradas em sites oficiais são atualizadas todo dia. Confira sempre o edital.</p>
         </fieldset>
       </Sheet>
       </div>

@@ -12,6 +12,20 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 const URL_SUPABASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const CHAVE_PUBLICA = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
+/**
+ * Leitura pública direta pela API REST (sem carregar a biblioteca do Supabase).
+ * Usada para dados que qualquer visitante pode ver, como as oportunidades coletadas.
+ */
+export async function lerPublico<T>(caminho: string, sinal?: AbortSignal): Promise<T> {
+  if (!temServidor) throw new Error('Servidor não configurado');
+  const r = await fetch(`${URL_SUPABASE!.replace(/\/$/, '')}/rest/v1/${caminho}`, {
+    headers: { apikey: CHAVE_PUBLICA!, Authorization: `Bearer ${CHAVE_PUBLICA!}`, Accept: 'application/json' },
+    signal: sinal,
+  });
+  if (!r.ok) throw new Error(`Servidor respondeu ${r.status}`);
+  return (await r.json()) as T;
+}
+
 /** O site está ligado a um servidor? */
 export const temServidor = Boolean(URL_SUPABASE && CHAVE_PUBLICA);
 

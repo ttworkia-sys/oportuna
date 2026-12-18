@@ -1,20 +1,21 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
+import { useOportunidades } from '../app/OportunidadesProvider';
 import { useSaved } from '../app/SavedProvider';
 import { OpenO } from '../components/brand/OpenO';
 import { PageHeader } from '../components/layout/PageHeader';
 import { OpportunityCard } from '../components/opportunity/OpportunityCard';
 import { CATEGORIAS } from '../data/categorias';
-import { OPORTUNIDADES } from '../data/oportunidades';
 import { DUR, EASE_IN, EASE_OUT } from '../lib/motion';
 import { usePageMeta } from '../lib/seo';
 
 export default function Saved() {
   usePageMeta('Salvos', 'As oportunidades que você salvou, separadas por categoria.');
   const { salvos } = useSaved();
+  const { oportunidades } = useOportunidades();
   // Mantém a ordem em que foram salvas (a mais recente primeiro).
   const itens = salvos
-    .map((id) => OPORTUNIDADES.find((o) => o.id === id))
+    .map((id) => oportunidades.find((o) => o.id === id))
     .filter((o) => o !== undefined);
   const grupos = CATEGORIAS.map((c) => ({ ...c, itens: itens.filter((o) => o.categoria === c.id) })).filter(
     (g) => g.itens.length > 0,

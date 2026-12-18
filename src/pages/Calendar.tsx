@@ -2,10 +2,10 @@ import { Bell, ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../app/AuthProvider';
+import { useOportunidades } from '../app/OportunidadesProvider';
 import { useSaved } from '../app/SavedProvider';
 import { LembreteSheet } from '../components/lembretes/LembreteSheet';
 import { PageHeader } from '../components/layout/PageHeader';
-import { OPORTUNIDADES } from '../data/oportunidades';
 import {
   baixarIcs,
   chaveMes,
@@ -49,6 +49,7 @@ export default function Calendar() {
   usePageMeta('Calendário', 'Datas de abertura e encerramento das inscrições, mês a mês, e os seus lembretes.');
   const [params, setParams] = useSearchParams();
   const { salvos, avisar } = useSaved();
+  const { oportunidades } = useOportunidades();
   const { usuario, carregando: carregandoConta } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -119,7 +120,7 @@ export default function Calendar() {
   };
 
   /* ---------- Datas do mês ---------- */
-  const lista = soSalvos ? OPORTUNIDADES.filter((o) => salvos.includes(o.id)) : OPORTUNIDADES;
+  const lista = soSalvos ? oportunidades.filter((o) => salvos.includes(o.id)) : oportunidades;
   const oficiais = getDatas(lista);
   const itens: Item[] = [
     ...oficiais.map((d): Item => ({ tipo: 'oficial', d })),

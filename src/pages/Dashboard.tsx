@@ -2,11 +2,11 @@ import { BellRing, CalendarDays, Heart, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../app/AuthProvider';
+import { useOportunidades } from '../app/OportunidadesProvider';
 import { useSaved } from '../app/SavedProvider';
 import { notificacoesSuportadas, useAlertas } from '../app/useAlertas';
 import { PageHeader } from '../components/layout/PageHeader';
 import { OpportunityCard } from '../components/opportunity/OpportunityCard';
-import { OPORTUNIDADES } from '../data/oportunidades';
 import { textoAlerta } from '../lib/alertas';
 import { baixarIcs, gerarIcs } from '../lib/calendario';
 import { formatarData } from '../lib/dates';
@@ -19,10 +19,11 @@ export default function Dashboard() {
   const { usuario, dono } = useAuth();
   const { salvos, avisar } = useSaved();
   const alertas = useAlertas();
+  const { oportunidades } = useOportunidades();
   const sinais = { interesses: usuario?.interesses ?? [], nivel: usuario?.nivel ?? '', salvos };
-  const recomendadas = recomendar(OPORTUNIDADES, sinais);
+  const recomendadas = recomendar(oportunidades, sinais);
   const personalizado = temSinais(sinais);
-  const salvasComData = OPORTUNIDADES.filter((o) => salvos.includes(o.id) && (o.inscricaoInicio || o.inscricaoFim));
+  const salvasComData = oportunidades.filter((o) => salvos.includes(o.id) && (o.inscricaoInicio || o.inscricaoFim));
   const primeiroNome = usuario?.nome.trim().split(/\s+/)[0];
 
   return (
