@@ -1,6 +1,7 @@
 # Testa as fontes de oportunidades (RSS, APIs) SEM gravar nada no banco.
 # Mostra quais respondem, quantos itens trazem e quais viraram oportunidades.
-# Rode em Actions > Testar fontes > Run workflow (por exemplo, depois de adicionar uma fonte).
+# Roda sozinho quando as fontes ou as regras da coleta mudam, e também pelo botão
+# Actions > Testar fontes > Run workflow (por exemplo, depois de adicionar uma fonte).
 # Segredo opcional: BRAVE_SEARCH_API_KEY (testa também a busca em sites oficiais).
 name: Testar fontes
 
@@ -11,6 +12,11 @@ on:
         description: 'Ids das fontes separados por espaço (vazio = todas)'
         required: false
         default: ''
+  push:
+    paths:
+      - 'supabase/functions/_shared/coleta/**'
+      - 'scripts/testar-fontes.ts'
+      - '.github/workflows/testar-fontes.yml'
 
 permissions:
   contents: read
