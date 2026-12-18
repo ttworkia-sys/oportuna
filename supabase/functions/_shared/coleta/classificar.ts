@@ -44,16 +44,23 @@ const REGRAS_CATEGORIA: [CategoriaColeta, RegExp][] = [
   ['programas', /\bprograma\b|\bprojeto de extensao|\bresidencia (pedagogica|artistica)|\bmentoria/],
 ];
 
-/** Sinal de que é um convite para participar (não só uma notícia sobre o assunto). */
+/** Sinal claro de convite para participar: inscrição, edital, submissão, candidatura. */
 const CHAMADA =
-  /\binscri(coes|cao|ve-se|va-se|tos)|\binscreva|\bedital\b|\bchamada (publica|para)|\bselecao\b|\bprocesso seletivo|\bseleciona\b|\bvagas?\b|\bcandidat(ura|aturas|os|e-se)|\bsubmissao|\binteressados\b|\boportunidades?\b|\bestao abertas|\babre (as )?inscricoes/;
+  /\binscri(coes|cao|ve-se|va-se|tos)|\binscreva|\bedital\b|\bchamada (publica|para)|\bcandidat(ura|aturas|e-se)|\bsubmiss(ao|oes)\b|\bestao abertas|\babre (as )?inscricoes/;
+
+/**
+ * Título que oferece algo ("abre", "oferece", "lança", "vagas"...). Só vale junto com
+ * uma chamada clara no texto: evita notícias como "estudantes levam projetos a competições".
+ */
+const OFERTA_TITULO =
+  /\b(abre|abrem|lanca|lancam|oferece|oferecem|recebe|recebem|seleciona|selecionam|convida|promove|promovem|realiza|realizara|realizam|sedia|prorroga|disponibiliza)\b|\bvagas?\b|\bselecao\b|\bprocesso seletivo/;
 
 /**
  * Itens que não são oportunidades para estudantes (resultados, editais de servidores,
  * licitações, notas oficiais...). Conferido no título.
  */
 const DESCARTE_TITULO =
-  /\bresultado|\bgabarito|\bhomologa|\bconvoca(cao|dos)|\bclassificacao (final|preliminar)|\baprovados\b|\bnota de (pesar|falecimento|esclarecimento|repudio)|\bfalecimento|\blicitacao|\bpregao\b|\bconcurso publico|\bdocentes?\b|\bprofessor (substituto|visitante|efetivo)|\bservidor(es)?\b|\btecnico-administrativo|\btecnicos administrativos|\bcontratacao de|\bterceirizad|\berrata\b|\bretificacao\b|\bprorroga(cao)? de contrato|\bpos-doutorado em empresa/;
+  /\bresultado|\bgabarito|\bhomologa|\bconvoca(cao|dos)|\bclassificacao (final|preliminar)|\baprovados\b|\bnota de (pesar|falecimento|esclarecimento|repudio)|\bfalecimento|\blicitacao|\bpregao\b|\bconcurso publico|\bdocentes?\b|\bprofessor (substituto|visitante|efetivo)|\bservidor(es)?\b|\btecnico-administrativo|\btecnicos administrativos|\bcontratacao de|\bterceirizad|\berrata\b|\bretificacao\b|\bprorroga(cao)? de contrato|\bpos-doutorado em empresa|\bprofessor(es|as)?\b|\bvoluntari[oa]s\b|\bresidencias? medicas?|\bdivulga(da|do|das|dos)?\b|\bboletim\b|\blista de\b|\bconheca\b/;
 
 const MESES: Record<string, number> = {
   janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6,
@@ -89,7 +96,8 @@ export function classificarCategoria(titulo: string, texto: string, padrao?: Cat
 export function pareceOportunidade(titulo: string, texto: string): boolean {
   const t = normalizar(titulo);
   if (DESCARTE_TITULO.test(t)) return false;
-  return CHAMADA.test(t) || CHAMADA.test(normalizar(texto.slice(0, 800)));
+  if (CHAMADA.test(t)) return true;
+  return OFERTA_TITULO.test(t) && CHAMADA.test(normalizar(texto.slice(0, 1500)));
 }
 
 /** "Inscrições encerradas", "prazo encerrado"... */
@@ -147,6 +155,19 @@ function lerData(m: RegExpExecArray, i: number, publicadoEm?: string): DataAchad
   return iso ? { iso } : null;
 }
 
+const PALAVRA_INSCRICAO = /inscri|submiss|candidatura|cadastr/;
+
+/**
+ * A data encontrada é da inscrição? Não quando vem logo depois de "será", "acontece",
+ * "ocorre" (é a data do evento) e só quando a palavra "inscrição" (ou parecida) está perto.
+ */
+function dataDaInscricao(frase: string, inicio: number, tamanho: number): boolean {
+  const antes = frase.slice(Math.max(0, inicio - 40), inicio);
+  if (/\b(sera|serao|acontece|acontecem|acontecera|ocorre|ocorrem|ocorrera|realizad[oa]s?|marcad[oa]s? para)\s*$/.test(antes)) return false;
+  const perto = frase.slice(Math.max(0, inicio - 150), inicio + tamanho + 80);
+  return PALAVRA_INSCRICAO.test(perto);
+}
+
 /**
  * Prazo de inscrição dito com todas as letras no texto da fonte.
  * Só olha frases que falam de inscrição/submissão/candidatura. Na dúvida, devolve null.
@@ -161,11 +182,11 @@ export function extrairPrazo(textoOriginal: string, publicadoEm?: string): Prazo
 
   for (const frase of frases) {
     const n = normalizar(frase);
-    if (!/inscri|submiss|candidatura|cadastr/.test(n)) continue;
+    if (!PALAVRA_INSCRICAO.test(n)) continue;
 
     // Período: "de 10/02 a 15/03/2027", "entre 10 e 20 de março", "10/02/2027 a 15/03/2027"
-    const periodo = new RegExp(`(?:\\bde|\\bentre|a partir de|periodo de)\\s+${DATA_INICIO}\\s*(?:a|ate|e|-|–)\\s*${DATA}`).exec(n);
-    if (periodo) {
+    for (const periodo of n.matchAll(new RegExp(`(?:\\bde|\\bentre|a partir de|periodo de)\\s+${DATA_INICIO}\\s*(?:a|ate|e|-|–)\\s*${DATA}`, 'g'))) {
+      if (!dataDaInscricao(n, periodo.index ?? 0, periodo[0].length)) continue;
       const fim = lerData(periodo, 6, publicadoEm);
       // "entre 10 e 20 de março": o início herda mês/ano do fim.
       let ini = lerData(periodo, 1, publicadoEm);
@@ -178,8 +199,8 @@ export function extrairPrazo(textoOriginal: string, publicadoEm?: string): Prazo
     }
 
     // Fim: "até 15/03/2027", "até o dia 15 de março", "prazo final: 15/03"
-    const ate = new RegExp(`(?:ate|prazo final|encerram(?:-se)? em|terminam em|vao ate)\\s*(?:as \\d{1,2}h\\d{0,2}\\s*(?:do|de)?\\s*)?(?:o dia|dia|:)?\\s*${DATA}`).exec(n);
-    if (ate) {
+    for (const ate of n.matchAll(new RegExp(`(?:\\bate|prazo final|encerram(?:-se)? em|terminam em|vao ate)\\s*(?:as \\d{1,2}h\\d{0,2}\\s*(?:do|de)?\\s*)?(?:o dia|dia|:)?\\s*${DATA}`, 'g'))) {
+      if (!dataDaInscricao(n, ate.index ?? 0, ate[0].length)) continue;
       const fim = lerData(ate, 1, publicadoEm);
       if (fim) return { fim: fim.iso, trecho: frase };
     }

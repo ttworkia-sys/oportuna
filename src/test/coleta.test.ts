@@ -125,6 +125,47 @@ describe('classificação', () => {
   });
 });
 
+// Casos reais do primeiro teste das fontes (Jornal da USP, Agência FAPESP, UFSC), dez/2026.
+describe('casos reais do teste das fontes', () => {
+  it('ficam de fora: para professores, voluntários, residência médica, listas e notícias sem chamada', () => {
+    const fora: [string, string][] = [
+      ['Programa do Imperial College London oferece bolsas para professores da USP em início de carreira', 'O envio das candidaturas vai até 19 de março de 2027.'],
+      ['Professores da USP podem submeter projetos ao Programa Unificado de Bolsas até 3 de janeiro', 'Estudantes farão sua inscrição no Sistema Janus.'],
+      ['Pesquisa sobre exercício e alimentação busca voluntárias', 'Interessadas podem fazer a inscrição pelo formulário.'],
+      ['Faculdade de Medicina da USP em Bauru abre seleção para residências médicas em 20 especialidades', 'As inscrições vão até 15 de janeiro de 2027.'],
+      ['Com apoio da USP, estudantes levam projetos científicos a competições pelo mundo', 'Os estudantes passaram por seleção e inscrição em feiras.'],
+      ['Divulgada lista de supervisores para bolsas FAPESP e Unesco-TWAS', 'Candidatos devem consultar a lista antes da inscrição.'],
+      ['Vestibular Unificado UFSC/IFC 2027 divulga boletim de desempenho individual preliminar', 'Os candidatos inscritos podem consultar.'],
+      ['Professor da UFSC fala sobre relações entre crises demográfica e climática no TEDx Erechim', 'Evento com inscrições gratuitas.'],
+      ['50 anos de Fuvest: livro resgata a história do vestibular e seus impactos na sociedade', 'Milhões de inscrições ao longo de meio século.'],
+    ];
+    for (const [titulo, texto] of fora) expect(pareceOportunidade(titulo, texto), titulo).toBe(false);
+  });
+  it('continuam: chamadas de verdade para estudantes', () => {
+    const dentro: [string, string][] = [
+      ['Curso pré-vestibular gratuito da Faculdade de Medicina da USP abre inscrições para 2027', ''],
+      ['Projeto Comunicar Ciência oferece bolsas a universitários para divulgação científica', 'Estão abertas até o dia 22 de janeiro de 2027, as inscrições para o edital Comunicar Ciência.'],
+      ['UFSC sedia Seminário Interdisciplinar de Pesquisa em Saúde Coletiva em fevereiro de 2027', 'As inscrições devem ser feitas até 15 de fevereiro, pelo formulário online.'],
+      ['Centro de Práticas Esportivas da USP lança concurso de slogans com vagas gratuitas em esportes', 'As inscrições já estão abertas.'],
+    ];
+    for (const [titulo, texto] of dentro) expect(pareceOportunidade(titulo, texto), titulo).toBe(true);
+  });
+  it('data do evento não vira prazo de inscrição', () => {
+    expect(
+      extrairPrazo(
+        'Estão abertas as inscrições para o 16º Congresso Internacional de Ciências Farmacêuticas (Cifarp 2027), promovido pela Faculdade de Ciências Farmacêuticas de Ribeirão Preto (FCFRP) da USP, que será de 21 a 24 de setembro de 2027.',
+      ),
+    ).toBeNull();
+  });
+  it('prazos reais lidos certo', () => {
+    expect(extrairPrazo('As inscrições devem ser realizadas exclusivamente no site da Fuvest até as 12h do dia 15 de janeiro de 2027 (horário de Brasília).')?.fim).toBe('2027-01-15');
+    expect(extrairPrazo('Estão abertas até o dia 22 de janeiro de 2027, as inscrições para o edital Comunicar Ciência.')?.fim).toBe('2027-01-22');
+    expect(
+      extrairPrazo('As inscrições estão abertas a partir desta terça, dia 8 de dezembro, e vão até o dia 8 de janeiro pelo site da Fuvest.', '2026-12-08')?.fim,
+    ).toBe('2027-01-08');
+  });
+});
+
 describe('prazo dito pela fonte', () => {
   it('lê período completo', () => {
     expect(extrairPrazo('As inscrições vão de 10/12/2026 a 15/01/2027, pelo site.')).toEqual({
